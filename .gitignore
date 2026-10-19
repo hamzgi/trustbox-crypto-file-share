@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+logs/
+
+# Runtime data: private keys, encrypted packages, and restored files
+profiles/
+data/storage/
+lan_profiles/
+lan_data/
+
+# Keep the directory tree visible without tracking its contents.
+!profiles/.gitkeep
+!data/storage/.gitkeep

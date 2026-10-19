@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}TrustBox · Alice 공유{% endblock %}
+{% block heading %}파일을 Bob만 열 수 있는 패키지로 만들기{% endblock %}
+{% block content %}
+<section class="grid two align-start">
+  <form class="card form-card" action="/send" method="post" enctype="multipart/form-data">
+    <h2>Alice 송신</h2>
+    <label for="shared_file">공유할 파일</label>
+    <input id="shared_file" name="shared_file" type="file" required />
+    <label for="recipient_key_id">수신자 공개키</label>
+    <select id="recipient_key_id" name="recipient_key_id">
+      <option value="bob-2026">Bob · bob-2026</option>
+    </select>
+    <button class="primary-button" type="submit">AES 암호화 · 서명 · 저장</button>
+    <p class="hint">파일은 이 브라우저가 연결된 Alice 로컬 앱에서 처리됩니다.</p>
+  </form>
+  <aside class="card step-card">
+    <h2>이 버튼이 수행하는 일</h2>
+    <ol>
+      <li>UUIDv4 object ID 생성</li>
+      <li>AES-256-GCM 파일 암호화</li>
+      <li>Bob 공개키로 AES 키 RSA-OAEP 포장</li>
+      <li>manifest에 Alice RSA-PSS 전자서명</li>
+      <li>암호문 패키지만 저장 서버로 전송</li>
+    </ol>
+  </aside>
+</section>
+{% if result %}{% include "result.html" %}{% endif %}
+{% endblock %}

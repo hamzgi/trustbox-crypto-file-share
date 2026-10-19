@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block heading %}{{ profile.display_name }}의 신뢰 경계{% endblock %}
+{% block content %}
+<section class="grid two">
+  <article class="card emphasis">
+    <h2>현재 프로필</h2>
+    <dl>
+      <div><dt>Key ID</dt><dd>{{ profile.key_id }}</dd></div>
+      <div><dt>개인키</dt><dd>로컬 프로필 전용 보관</dd></div>
+      <div><dt>저장 서버</dt><dd>{{ storage_url }}</dd></div>
+    </dl>
+  </article>
+  <article class="card">
+    <h2>서버에 저장되는 것</h2>
+    <p>암호문, 포장된 AES 키, 공개 manifest, 전자서명만 저장됩니다. 평문과 Alice/Bob 개인키는 서버로 전송되지 않습니다.</p>
+  </article>
+</section>
+<section class="flow-card">
+  <div class="flow-node alice-node">Alice<br><span>암호화·서명</span></div>
+  <div class="arrow">→</div>
+  <div class="flow-node server-node">저장 서버<br><span>암호문 패키지</span></div>
+  <div class="arrow">→</div>
+  <div class="flow-node bob-node">Bob<br><span>검증·복호화</span></div>
+</section>
+{% if is_alice %}
+<a class="primary-button" href="/send">Alice로 파일 암호화·공유 시작</a>
+{% else %}
+<a class="primary-button" href="/receive">Bob으로 패키지 검증·복호화 시작</a>
+{% endif %}
+<section class="notice">
+  <strong>발표 포인트</strong>
+  <span>저장 서버는 공개 metadata를 볼 수 있지만 파일 내용, AES 키, 개인키를 알 수 없습니다. 삭제·재전송 공격은 이번 핵심 범위 밖입니다.</span>
+</section>
+{% endblock %}

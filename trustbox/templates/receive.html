@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}TrustBox · Bob 검증{% endblock %}
+{% block heading %}Alice 패키지를 안전하게 검증·복호화하기{% endblock %}
+{% block content %}
+<section class="card inbox">
+  <div class="inbox-heading">
+    <div>
+      <p class="eyebrow">DEMO INBOX</p>
+      <h2>서버에 저장된 암호화 패키지</h2>
+    </div>
+    <a class="secondary-button" href="/receive">목록 새로고침</a>
+  </div>
+  <p class="hint">목록은 수업 데모를 위한 암호화 패키지 ID 목록입니다. 서버는 파일명·평문을 해석하지 않으며, Bob이 직접 내려받아 서명 검증과 복호화를 해야만 파일을 볼 수 있습니다.</p>
+  {% if inbox_error %}
+    <p class="inbox-error">{{ inbox_error }}</p>
+  {% elif available_packages %}
+    <div class="inbox-list">
+      {% for package in available_packages %}
+        <article class="inbox-item">
+          <div>
+            <strong>암호화 패키지</strong>
+            <code>{{ package.object_id }}</code>
+          </div>
+          <form action="/receive" method="post">
+            <input type="hidden" name="object_id" value="{{ package.object_id }}" />
+            <button class="primary-button" type="submit">다운로드 · 검증 · 복원</button>
+          </form>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="inbox-empty">아직 저장된 암호화 패키지가 없습니다. Alice 화면에서 파일을 전송해 보세요.</p>
+  {% endif %}
+</section>
+
+<section class="grid two align-start receive-grid">
+  <form class="card form-card" action="/receive" method="post">
+    <h2>object ID 직접 입력</h2>
+    <label for="object_id">Alice가 전달한 object ID</label>
+    <input id="object_id" name="object_id" value="{{ object_id }}" placeholder="예: 9f3..." required />
+    <button class="primary-button" type="submit">다운로드 · 검증 · 복원</button>
+    <p class="hint">다른 기기의 Alice가 별도 채널로 object ID를 전달한 경우 여기에 붙여 넣습니다.</p>
+  </form>
+  <aside class="card step-card">
+    <h2>Bob의 검증 순서</h2>
+    <ol>
+      <li>암호화 패키지 ZIP 다운로드</li>
+      <li>Alice RSA-PSS 서명 검증</li>
+      <li>object ID·수신자·알고리즘 확인</li>
+      <li>암호문·포장 키 해시 확인</li>
+      <li>RSA-OAEP 키 해제 → AES-GCM 복호화</li>
+    </ol>
+  </aside>
+</section>
+<section class="card attacks">
+  <h2>실제 공격 시연</h2>
+  <p>서버의 원본 데이터는 바꾸지 않고, Bob 로컬 메모리에서 복사본을 변조하여 검증 실패를 재현합니다.</p>
+  <div class="attack-actions">
+    <form action="/attack/ciphertext" method="post"><input type="hidden" name="object_id" value="{{ object_id }}" /><button type="submit" {% if not object_id %}disabled{% endif %}>암호문 1 byte 변조</button></form>
+    <form action="/attack/manifest" method="post"><input type="hidden" name="object_id" value="{{ object_id }}" /><button type="submit" {% if not object_id %}disabled{% endif %}>manifest 수신자 변조</button></form>
+    <form action="/attack/gcm" method="post"><input type="hidden" name="object_id" value="{{ object_id }}" /><button type="submit" {% if not object_id %}disabled{% endif %}>GCM InvalidTag 실험</button></form>
+  </div>
+</section>
+{% if result %}{% include "result.html" %}{% endif %}
+{% endblock %}
