@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}감사 기록 · TrustBox{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">WORKSPACE ACTIVITY</p>
+    <h1>감사 기록</h1>
+    <p class="subcopy">최근 파일과 계정 활동 250건을 표시합니다.</p>
+  </div>
+</section>
+<section class="card table-card">
+  {% if events %}
+  <div class="audit-list">
+    {% for event in events %}
+    <article class="audit-row">
+      <div><strong>{{ action_label.get(event.action, event.action) }}</strong><span>{{ event.actor_name or '확인되지 않은 계정' }}</span></div>
+      <div>{% if event.file_id %}<code>{{ event.file_id }}</code>{% endif %}{% if event.target_name %}<span>대상 {{ event.target_name }}</span>{% endif %}</div>
+      <time>{{ format_timestamp(event.created_at) }}</time>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty-state"><h2>기록이 없습니다.</h2></div>{% endif %}
+</section>
+{% endblock %}

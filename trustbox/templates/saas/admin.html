@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}사용자 관리 · TrustBox{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">WORKSPACE ADMIN</p>
+    <h1>사용자 관리</h1>
+    <p class="subcopy">초대 링크는 만료 시간이 있으며 한 번만 사용할 수 있습니다.</p>
+  </div>
+</section>
+{% if message %}<p class="alert success" role="status">{{ message }}</p>{% endif %}
+{% if invite_url %}<section class="card invite-result"><h2>초대 링크</h2><p>링크를 사내 채널로 안전하게 전달하세요. 이 페이지를 벗어나면 링크가 다시 표시되지 않습니다.</p><a href="{{ invite_url }}">{{ invite_url }}</a></section>{% endif %}
+{% if password_reset_url %}<section class="card invite-result"><h2>비밀번호 재설정 링크</h2><p>링크는 한 시간 뒤 만료됩니다. 본인 확인 후 사용자에게 안전하게 전달하세요.</p><a href="{{ password_reset_url }}">{{ password_reset_url }}</a></section>{% endif %}
+<div class="admin-grid">
+  <form class="card form-card" action="/admin/invitations" method="post">
+    <h2>사용자 초대</h2>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <label for="email">회사 이메일</label>
+    <input id="email" name="email" type="email" required maxlength="254" />
+    <label for="role">역할</label>
+    <select id="role" name="role"><option value="member">멤버</option><option value="admin">관리자</option></select>
+    <button class="primary-button" type="submit">초대 링크 만들기</button>
+  </form>
+  <section class="card">
+    <h2>대기 중인 초대</h2>
+    {% if invitations %}
+    <ul class="compact-list">{% for invitation in invitations %}<li><strong>{{ invitation.email }}</strong><span>{{ invitation.role }} · 초대자 {{ invitation.invited_by }}</span></li>{% endfor %}</ul>
+    {% else %}<p class="hint">대기 중인 초대가 없습니다.</p>{% endif %}
+  </section>
+</div>
+<section class="card table-card user-table-card">
+  <h2>계정</h2>
+  <div class="user-list">
+    {% for member in users %}
+    <article class="user-row">
+      <div><strong>{{ member.display_name }}</strong><span>{{ member.email }}</span></div>
+      <span class="role-badge">{{ '관리자' if member.role == 'admin' else '멤버' }}</span>
+      <span class="status-badge {{ 'enabled' if member.active else 'disabled' }}">{{ '활성' if member.active else '비활성' }}</span>
+      {% if member.id != user.id %}
+      <form action="/admin/users/{{ member.id }}/status" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="active" value="{{ 0 if member.active else 1 }}" />
+        <button class="small-button {{ 'danger-text' if member.active else '' }}" type="submit">{{ '비활성화' if member.active else '활성화' }}</button>
+      </form>
+      {% endif %}
+      {% if member.active %}
+      <form action="/admin/users/{{ member.id }}/password-reset" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button class="small-button" type="submit">비밀번호 재설정</button>
+      </form>
+      {% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

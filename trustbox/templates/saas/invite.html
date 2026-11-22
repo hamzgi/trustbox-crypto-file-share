@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}초대 수락 · TrustBox{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-intro">
+    <p class="eyebrow">WORKSPACE INVITATION</p>
+    <h1>계정을 설정하세요.</h1>
+    <p class="subcopy">회사 파일 공유 공간에 참여하기 위한 초대입니다.</p>
+  </div>
+  <form class="card form-card" action="/accept-invite" method="post">
+    <h2>초대 수락</h2>
+    {% if error %}<p class="alert error" role="alert">{{ error }}</p>{% endif %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <input type="hidden" name="token" value="{{ token }}" />
+    {% if email %}<p class="invited-email">{{ email }}</p>{% endif %}
+    <label for="display_name">이름</label>
+    <input id="display_name" name="display_name" autocomplete="name" required maxlength="100" />
+    <label for="password">비밀번호</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="128" />
+    <label for="password_confirmation">비밀번호 확인</label>
+    <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required minlength="12" maxlength="128" />
+    <button class="primary-button full-width" type="submit" {% if not token %}disabled{% endif %}>계정 만들기</button>
+    <p class="hint">비밀번호는 12자 이상이어야 합니다.</p>
+  </form>
+</section>
+{% endblock %}

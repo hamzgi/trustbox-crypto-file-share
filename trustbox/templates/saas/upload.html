@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}파일 업로드 · TrustBox{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">UPLOAD AND SHARE</p>
+    <h1>파일 업로드</h1>
+    <p class="subcopy">파일은 저장 시 암호화됩니다. 다운로드 권한을 확인한 뒤 서버가 복호화해 전달합니다.</p>
+  </div>
+</section>
+<form class="card form-card upload-form" action="/files/upload" method="post" enctype="multipart/form-data">
+  {% if error %}<p class="alert error" role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+  <label for="shared_file">파일</label>
+  <input id="shared_file" name="shared_file" type="file" required />
+  <p class="hint">최대 파일 크기 25 MiB</p>
+  <fieldset class="recipient-picker">
+    <legend>공유할 동료 <span>선택 사항</span></legend>
+    {% if members %}
+      {% for member in members %}
+      <label class="recipient-option">
+        <input type="checkbox" name="recipient_ids" value="{{ member.id }}" />
+        <span><strong>{{ member.display_name }}</strong><small>{{ member.email }}</small></span>
+      </label>
+      {% endfor %}
+    {% else %}
+      <p class="hint">공유할 동료가 없습니다.</p>
+    {% endif %}
+  </fieldset>
+  <div class="form-actions"><button class="primary-button" type="submit">암호화해 업로드</button><a class="secondary-button" href="/files">취소</a></div>
+</form>
+{% endblock %}

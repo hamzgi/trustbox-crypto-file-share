@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}파일 · TrustBox{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">TEAM FILES</p>
+    <h1>파일</h1>
+    <p class="subcopy">내 파일과 동료가 공유한 파일을 확인합니다.</p>
+  </div>
+  <a class="primary-button" href="/upload">파일 업로드</a>
+</section>
+<section class="card table-card">
+  {% if files %}
+  <div class="file-list">
+    {% for file in files %}
+    <article class="file-row">
+      <div class="file-icon" aria-hidden="true">FILE</div>
+      <div class="file-info">
+        <a class="file-name" href="{% if file.is_owner %}/files/{{ file.id }}{% else %}/files/{{ file.id }}/download{% endif %}">{{ file.original_filename }}</a>
+        <p>{{ format_size(file.byte_size) }} <span>·</span> {{ file.owner_name }}{% if not file.is_owner %}가 공유{% endif %}</p>
+        {% if file.is_owner and file.shared_with %}<p class="share-summary">공유 대상 {{ file.shared_with }}</p>{% endif %}
+      </div>
+      <a class="secondary-button" href="/files/{{ file.id }}/download">다운로드</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <div class="empty-mark" aria-hidden="true">+</div>
+    <h2>아직 파일이 없습니다.</h2>
+    <p>파일을 올리고 동료를 선택해 공유해 보세요.</p>
+    <a class="primary-button" href="/upload">첫 파일 올리기</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

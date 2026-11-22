@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 logs/
+var/
 
 # Runtime data: private keys, encrypted packages, and restored files
 profiles/

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>{% block title %}TrustBox Workspace{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/saas.css') }}" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/files">Trust<span>Box</span></a>
+      {% if user %}
+      <div class="account">
+        <span>{{ user.display_name }}</span>
+        <form action="/logout" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button class="text-button" type="submit">로그아웃</button>
+        </form>
+      </div>
+      {% endif %}
+    </header>
+    <main class="container">
+      {% if user %}
+      <nav class="nav-links" aria-label="주 메뉴">
+        <a href="/files" {% if request.url.path == '/files' %}class="active"{% endif %}>파일</a>
+        <a href="/upload" {% if request.url.path == '/upload' %}class="active"{% endif %}>파일 업로드</a>
+        {% if user.role == 'admin' %}
+        <a href="/admin/users" {% if request.url.path == '/admin/users' %}class="active"{% endif %}>사용자 관리</a>
+        <a href="/admin/audit" {% if request.url.path == '/admin/audit' %}class="active"{% endif %}>감사 기록</a>
+        {% endif %}
+      </nav>
+      {% endif %}
+      {% block content %}{% endblock %}
+    </main>
+    <footer>TrustBox Workspace <span>사내 파일 공유</span></footer>
+  </body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}로그인 · TrustBox{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-intro">
+    <p class="eyebrow">PRIVATE WORKSPACE</p>
+    <h1>사내 파일을 안전하게 공유하세요.</h1>
+    <p class="subcopy">회사 계정으로 로그인해 파일을 올리고 동료와 공유합니다.</p>
+  </div>
+  <form class="card form-card" action="/login" method="post">
+    <h2>로그인</h2>
+    {% if error %}<p class="alert error" role="alert">{{ error }}</p>{% endif %}
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <label for="email">회사 이메일</label>
+    <input id="email" name="email" type="email" value="{{ email or '' }}" autocomplete="username" required maxlength="254" />
+    <label for="password">비밀번호</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128" />
+    <button class="primary-button full-width" type="submit">로그인</button>
+    <p class="hint">초대받은 사용자만 계정을 만들 수 있습니다.</p>
+  </form>
+</section>
+{% endblock %}

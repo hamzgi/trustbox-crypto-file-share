@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}공유 관리 · TrustBox{% endblock %}
+{% block content %}
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">FILE ACCESS</p>
+    <h1>{{ file.original_filename }}</h1>
+    <p class="subcopy">{{ format_size(file.byte_size) }} · 내가 올린 파일</p>
+  </div>
+  <a class="secondary-button" href="/files/{{ file.id }}/download">다운로드</a>
+</section>
+<form class="card form-card" action="/files/{{ file.id }}/share" method="post">
+  <h2>공유 권한</h2>
+  <p class="hint">선택된 동료만 이 파일을 다운로드할 수 있습니다.</p>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+  <fieldset class="recipient-picker">
+    {% if members %}
+      {% for member in members %}
+      <label class="recipient-option">
+        <input type="checkbox" name="recipient_ids" value="{{ member.id }}" {% if member.selected %}checked{% endif %} />
+        <span><strong>{{ member.display_name }}</strong><small>{{ member.email }}</small></span>
+      </label>
+      {% endfor %}
+    {% else %}
+      <p class="hint">공유할 동료가 없습니다.</p>
+    {% endif %}
+  </fieldset>
+  <div class="form-actions"><button class="primary-button" type="submit">권한 저장</button></div>
+</form>
+<form class="delete-form" action="/files/{{ file.id }}/delete" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+  <label class="delete-confirm"><input type="checkbox" required /> 삭제를 확인합니다</label>
+  <button class="danger-button" type="submit">파일 삭제</button>
+</form>
+{% endblock %}
