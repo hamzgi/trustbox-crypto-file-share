@@ -1,0 +1,38 @@
+name: Skeleton validation
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check workspace metadata
+        run: node --version && npm run check:contracts
+      - name: Compile FastAPI source
+        run: python -m compileall apps/api/app
+      - name: Install API test dependencies
+        run: python -m pip install -e 'apps/api[test]'
+      - name: Test keyring table privileges in isolated PostgreSQL
+        run: npm ci --prefix tests/e2e && node --test tests/e2e/keyring-privileges.integration.mjs
+      - name: Run available crypto and upload tests
+        run: |
+          if [ -f tests/db/package-lock.json ]; then npm ci --prefix tests/db; fi
+          mapfile -t tests < <(find tests -name '*.test.mjs' -print | sort)
+          if ((${#tests[@]})); then node --experimental-strip-types --test "${tests[@]}"; fi
+      - name: Type-check crypto and upload modules
+        run: |
+          mapfile -t sources < <(find packages/crypto apps/web/features/upload -name '*.ts' -print 2>/dev/null | sort)
+          if ((${#sources[@]})); then npx --yes --package typescript@5.7.2 tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom "${sources[@]}"; fi

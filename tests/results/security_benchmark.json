@@ -1,0 +1,601 @@
+{
+  "measured_at_utc": "2026-11-30T04:13:14.797612+00:00",
+  "scope": "local CPU; in-memory S3 double; no network/API/DB latency",
+  "crypto_scope": "cryptography reference fixtures, not team browser upload/download modules",
+  "runtime": {
+    "python": "3.12.16",
+    "cryptography": "50.0.2",
+    "os": "Windows",
+    "architecture": "AMD64"
+  },
+  "chunk_bytes": 8388608,
+  "repeats": 5,
+  "warmup_runs": 1,
+  "rsa_key_generation_timed": false,
+  "input_generation_timed": false,
+  "measurement_order_bytes": [
+    [
+      8388608,
+      1048576,
+      1024,
+      134217728,
+      33554432
+    ],
+    [
+      1024,
+      8388608,
+      1048576,
+      33554432,
+      134217728
+    ],
+    [
+      1048576,
+      1024,
+      134217728,
+      8388608,
+      33554432
+    ],
+    [
+      8388608,
+      1024,
+      33554432,
+      1048576,
+      134217728
+    ],
+    [
+      1048576,
+      134217728,
+      33554432,
+      8388608,
+      1024
+    ]
+  ],
+  "measurement_order_note": "Sizes shuffled each repeat with deterministic scheduling seed 0; host load is uncontrolled",
+  "rows": [
+    {
+      "plain_bytes": 1024,
+      "cipher_bytes": 1040,
+      "chunks": 1,
+      "metrics_ms": {
+        "reference_aes_encrypt_ms": {
+          "median": 0.021299987565726042,
+          "min": 0.007499998901039362,
+          "max": 0.02370000584051013
+        },
+        "cipher_sha256_ms": {
+          "median": 0.017200014553964138,
+          "min": 0.008800008799880743,
+          "max": 0.02540001878514886
+        },
+        "backend_seal_verify_ms": {
+          "median": 0.028699985705316067,
+          "min": 0.013599987141788006,
+          "max": 0.03320001997053623
+        },
+        "reference_aes_decrypt_ms": {
+          "median": 0.013899989426136017,
+          "min": 0.005499983672052622,
+          "max": 0.014299992471933365
+        },
+        "reference_pss_sign_ms": {
+          "median": 11.772099998779595,
+          "min": 2.325599954929203,
+          "max": 13.280600018333644
+        },
+        "backend_signature_verify_ms": {
+          "median": 0.831899989861995,
+          "min": 0.25759998243302107,
+          "max": 0.8670000243000686
+        },
+        "backend_schema_validate_ms": {
+          "median": 0.2142000012099743,
+          "min": 0.076299998909235,
+          "max": 0.22350001381710172
+        },
+        "reference_oaep_wrap_two_ms": {
+          "median": 0.8919999818317592,
+          "min": 0.18279999494552612,
+          "max": 1.0186000145040452
+        },
+        "reference_oaep_unwrap_ms": {
+          "median": 12.978599988855422,
+          "min": 2.6277999859303236,
+          "max": 14.159100013785064
+        }
+      },
+      "samples_ms": [
+        {
+          "reference_aes_encrypt_ms": 0.010000017937272787,
+          "cipher_sha256_ms": 0.008800008799880743,
+          "backend_seal_verify_ms": 0.015900004655122757,
+          "reference_aes_decrypt_ms": 0.006599992047995329,
+          "reference_pss_sign_ms": 3.2751000253483653,
+          "backend_signature_verify_ms": 0.25939999613910913,
+          "backend_schema_validate_ms": 0.076299998909235,
+          "reference_oaep_wrap_two_ms": 0.25759998243302107,
+          "reference_oaep_unwrap_ms": 3.2533000339753926
+        },
+        {
+          "reference_aes_encrypt_ms": 0.007499998901039362,
+          "cipher_sha256_ms": 0.009100011084228754,
+          "backend_seal_verify_ms": 0.013599987141788006,
+          "reference_aes_decrypt_ms": 0.005499983672052622,
+          "reference_pss_sign_ms": 2.325599954929203,
+          "backend_signature_verify_ms": 0.25759998243302107,
+          "backend_schema_validate_ms": 0.09190000128000975,
+          "reference_oaep_wrap_two_ms": 0.18279999494552612,
+          "reference_oaep_unwrap_ms": 2.6277999859303236
+        },
+        {
+          "reference_aes_encrypt_ms": 0.02370000584051013,
+          "cipher_sha256_ms": 0.017200014553964138,
+          "backend_seal_verify_ms": 0.030099996365606785,
+          "reference_aes_decrypt_ms": 0.014199991710484028,
+          "reference_pss_sign_ms": 13.01140000578016,
+          "backend_signature_verify_ms": 0.831899989861995,
+          "backend_schema_validate_ms": 0.2142000012099743,
+          "reference_oaep_wrap_two_ms": 0.8919999818317592,
+          "reference_oaep_unwrap_ms": 13.790400000289083
+        },
+        {
+          "reference_aes_encrypt_ms": 0.02220005262643099,
+          "cipher_sha256_ms": 0.02540001878514886,
+          "backend_seal_verify_ms": 0.03320001997053623,
+          "reference_aes_decrypt_ms": 0.014299992471933365,
+          "reference_pss_sign_ms": 11.772099998779595,
+          "backend_signature_verify_ms": 0.8670000243000686,
+          "backend_schema_validate_ms": 0.22260000696405768,
+          "reference_oaep_wrap_two_ms": 1.0186000145040452,
+          "reference_oaep_unwrap_ms": 14.159100013785064
+        },
+        {
+          "reference_aes_encrypt_ms": 0.021299987565726042,
+          "cipher_sha256_ms": 0.020199979189783335,
+          "backend_seal_verify_ms": 0.028699985705316067,
+          "reference_aes_decrypt_ms": 0.013899989426136017,
+          "reference_pss_sign_ms": 13.280600018333644,
+          "backend_signature_verify_ms": 0.8465999853797257,
+          "backend_schema_validate_ms": 0.22350001381710172,
+          "reference_oaep_wrap_two_ms": 0.8935999940149486,
+          "reference_oaep_unwrap_ms": 12.978599988855422
+        }
+      ]
+    },
+    {
+      "plain_bytes": 1048576,
+      "cipher_bytes": 1048592,
+      "chunks": 1,
+      "metrics_ms": {
+        "reference_aes_encrypt_ms": {
+          "median": 1.1981999850831926,
+          "min": 0.5813000025227666,
+          "max": 1.7420999938622117
+        },
+        "cipher_sha256_ms": {
+          "median": 1.1490000179037452,
+          "min": 0.8371999720111489,
+          "max": 1.5253000310622156
+        },
+        "backend_seal_verify_ms": {
+          "median": 1.9058000179938972,
+          "min": 1.2630000128410757,
+          "max": 2.4677999899722636
+        },
+        "reference_aes_decrypt_ms": {
+          "median": 1.270200009457767,
+          "min": 0.5579999997280538,
+          "max": 1.8613999709486961
+        },
+        "reference_pss_sign_ms": {
+          "median": 13.029799971263856,
+          "min": 2.3323000059463084,
+          "max": 16.98820001911372
+        },
+        "backend_signature_verify_ms": {
+          "median": 0.6575000006705523,
+          "min": 0.19099999917671084,
+          "max": 0.8877000072970986
+        },
+        "backend_schema_validate_ms": {
+          "median": 0.1411999692209065,
+          "min": 0.07010000990703702,
+          "max": 0.3043999895453453
+        },
+        "reference_oaep_wrap_two_ms": {
+          "median": 0.7056000176817179,
+          "min": 0.185999961104244,
+          "max": 0.895500008482486
+        },
+        "reference_oaep_unwrap_ms": {
+          "median": 11.005099979229271,
+          "min": 2.279000007547438,
+          "max": 13.95809999667108
+        }
+      },
+      "samples_ms": [
+        {
+          "reference_aes_encrypt_ms": 0.5813000025227666,
+          "cipher_sha256_ms": 0.9757999796420336,
+          "backend_seal_verify_ms": 1.9058000179938972,
+          "reference_aes_decrypt_ms": 0.8298000320792198,
+          "reference_pss_sign_ms": 3.4360000281594694,
+          "backend_signature_verify_ms": 0.3150000120513141,
+          "backend_schema_validate_ms": 0.10500004282221198,
+          "reference_oaep_wrap_two_ms": 0.2972999936901033,
+          "reference_oaep_unwrap_ms": 3.3218999742530286
+        },
+        {
+          "reference_aes_encrypt_ms": 0.5972000071778893,
+          "cipher_sha256_ms": 0.8371999720111489,
+          "backend_seal_verify_ms": 1.2630000128410757,
+          "reference_aes_decrypt_ms": 0.5579999997280538,
+          "reference_pss_sign_ms": 2.3323000059463084,
+          "backend_signature_verify_ms": 0.19099999917671084,
+          "backend_schema_validate_ms": 0.07010000990703702,
+          "reference_oaep_wrap_two_ms": 0.185999961104244,
+          "reference_oaep_unwrap_ms": 2.279000007547438
+        },
+        {
+          "reference_aes_encrypt_ms": 1.1981999850831926,
+          "cipher_sha256_ms": 1.5218000044114888,
+          "backend_seal_verify_ms": 2.3446999839507043,
+          "reference_aes_decrypt_ms": 1.306299993302673,
+          "reference_pss_sign_ms": 13.029799971263856,
+          "backend_signature_verify_ms": 0.839299988001585,
+          "backend_schema_validate_ms": 0.22069999249652028,
+          "reference_oaep_wrap_two_ms": 0.895500008482486,
+          "reference_oaep_unwrap_ms": 13.95809999667108
+        },
+        {
+          "reference_aes_encrypt_ms": 1.7420999938622117,
+          "cipher_sha256_ms": 1.5253000310622156,
+          "backend_seal_verify_ms": 2.4677999899722636,
+          "reference_aes_decrypt_ms": 1.8613999709486961,
+          "reference_pss_sign_ms": 16.98820001911372,
+          "backend_signature_verify_ms": 0.8877000072970986,
+          "backend_schema_validate_ms": 0.3043999895453453,
+          "reference_oaep_wrap_two_ms": 0.7056000176817179,
+          "reference_oaep_unwrap_ms": 11.005099979229271
+        },
+        {
+          "reference_aes_encrypt_ms": 1.4245000202208757,
+          "cipher_sha256_ms": 1.1490000179037452,
+          "backend_seal_verify_ms": 1.7921000253409147,
+          "reference_aes_decrypt_ms": 1.270200009457767,
+          "reference_pss_sign_ms": 13.634500035550445,
+          "backend_signature_verify_ms": 0.6575000006705523,
+          "backend_schema_validate_ms": 0.1411999692209065,
+          "reference_oaep_wrap_two_ms": 0.8729000110179186,
+          "reference_oaep_unwrap_ms": 13.016099983360618
+        }
+      ]
+    },
+    {
+      "plain_bytes": 8388608,
+      "cipher_bytes": 8388624,
+      "chunks": 1,
+      "metrics_ms": {
+        "reference_aes_encrypt_ms": {
+          "median": 9.023700025863945,
+          "min": 5.0110999727621675,
+          "max": 9.800500003620982
+        },
+        "cipher_sha256_ms": {
+          "median": 12.580999988131225,
+          "min": 7.057600014377385,
+          "max": 13.217600004281849
+        },
+        "backend_seal_verify_ms": {
+          "median": 19.353399984538555,
+          "min": 10.320500005036592,
+          "max": 20.33780002966523
+        },
+        "reference_aes_decrypt_ms": {
+          "median": 9.52990003861487,
+          "min": 4.630700044799596,
+          "max": 11.02030003676191
+        },
+        "reference_pss_sign_ms": {
+          "median": 12.718899990431964,
+          "min": 2.4752000463195145,
+          "max": 14.400800049770623
+        },
+        "backend_signature_verify_ms": {
+          "median": 0.806200027000159,
+          "min": 0.27379998937249184,
+          "max": 1.0411000112071633
+        },
+        "backend_schema_validate_ms": {
+          "median": 0.20210002548992634,
+          "min": 0.09099999442696571,
+          "max": 0.3157999599352479
+        },
+        "reference_oaep_wrap_two_ms": {
+          "median": 0.8689999813213944,
+          "min": 0.19920000340789557,
+          "max": 0.8900000248104334
+        },
+        "reference_oaep_unwrap_ms": {
+          "median": 14.00409999769181,
+          "min": 2.391599991824478,
+          "max": 14.70629998948425
+        }
+      },
+      "samples_ms": [
+        {
+          "reference_aes_encrypt_ms": 5.8732000179588795,
+          "cipher_sha256_ms": 8.761500008404255,
+          "backend_seal_verify_ms": 13.280200015287846,
+          "reference_aes_decrypt_ms": 5.420300003606826,
+          "reference_pss_sign_ms": 3.443900030106306,
+          "backend_signature_verify_ms": 0.33710000570863485,
+          "backend_schema_validate_ms": 0.12089998926967382,
+          "reference_oaep_wrap_two_ms": 0.29090000316500664,
+          "reference_oaep_unwrap_ms": 3.487300011329353
+        },
+        {
+          "reference_aes_encrypt_ms": 5.0110999727621675,
+          "cipher_sha256_ms": 7.057600014377385,
+          "backend_seal_verify_ms": 10.320500005036592,
+          "reference_aes_decrypt_ms": 4.630700044799596,
+          "reference_pss_sign_ms": 2.4752000463195145,
+          "backend_signature_verify_ms": 0.27379998937249184,
+          "backend_schema_validate_ms": 0.09099999442696571,
+          "reference_oaep_wrap_two_ms": 0.19920000340789557,
+          "reference_oaep_unwrap_ms": 2.391599991824478
+        },
+        {
+          "reference_aes_encrypt_ms": 9.023700025863945,
+          "cipher_sha256_ms": 13.217600004281849,
+          "backend_seal_verify_ms": 20.33780002966523,
+          "reference_aes_decrypt_ms": 10.237500013317913,
+          "reference_pss_sign_ms": 14.400800049770623,
+          "backend_signature_verify_ms": 1.0411000112071633,
+          "backend_schema_validate_ms": 0.3157999599352479,
+          "reference_oaep_wrap_two_ms": 0.8900000248104334,
+          "reference_oaep_unwrap_ms": 14.00409999769181
+        },
+        {
+          "reference_aes_encrypt_ms": 9.647900005802512,
+          "cipher_sha256_ms": 12.680899992119521,
+          "backend_seal_verify_ms": 19.97050002682954,
+          "reference_aes_decrypt_ms": 11.02030003676191,
+          "reference_pss_sign_ms": 12.718899990431964,
+          "backend_signature_verify_ms": 0.8354000165127218,
+          "backend_schema_validate_ms": 0.22979994537308812,
+          "reference_oaep_wrap_two_ms": 0.8689999813213944,
+          "reference_oaep_unwrap_ms": 14.70629998948425
+        },
+        {
+          "reference_aes_encrypt_ms": 9.800500003620982,
+          "cipher_sha256_ms": 12.580999988131225,
+          "backend_seal_verify_ms": 19.353399984538555,
+          "reference_aes_decrypt_ms": 9.52990003861487,
+          "reference_pss_sign_ms": 13.831799966283143,
+          "backend_signature_verify_ms": 0.806200027000159,
+          "backend_schema_validate_ms": 0.20210002548992634,
+          "reference_oaep_wrap_two_ms": 0.8856000495143235,
+          "reference_oaep_unwrap_ms": 14.293699990957975
+        }
+      ]
+    },
+    {
+      "plain_bytes": 33554432,
+      "cipher_bytes": 33554496,
+      "chunks": 4,
+      "metrics_ms": {
+        "reference_aes_encrypt_ms": {
+          "median": 35.46230000210926,
+          "min": 18.14080006442964,
+          "max": 39.339000009931624
+        },
+        "cipher_sha256_ms": {
+          "median": 44.284500007051975,
+          "min": 27.491699962411076,
+          "max": 47.44400002527982
+        },
+        "backend_seal_verify_ms": {
+          "median": 69.05640003969893,
+          "min": 40.44200002681464,
+          "max": 79.75520001491532
+        },
+        "reference_aes_decrypt_ms": {
+          "median": 36.31230001337826,
+          "min": 19.663200015202165,
+          "max": 41.33370000636205
+        },
+        "reference_pss_sign_ms": {
+          "median": 13.511999975889921,
+          "min": 2.4338000221177936,
+          "max": 14.923299953807145
+        },
+        "backend_signature_verify_ms": {
+          "median": 1.0660000261850655,
+          "min": 0.22109999554231763,
+          "max": 2.023399982135743
+        },
+        "backend_schema_validate_ms": {
+          "median": 0.16990001313388348,
+          "min": 0.09480002336204052,
+          "max": 0.2992000081576407
+        },
+        "reference_oaep_wrap_two_ms": {
+          "median": 0.8846000418998301,
+          "min": 0.19430002430453897,
+          "max": 1.8251999863423407
+        },
+        "reference_oaep_unwrap_ms": {
+          "median": 12.142500025220215,
+          "min": 2.279600012116134,
+          "max": 14.050300000235438
+        }
+      },
+      "samples_ms": [
+        {
+          "reference_aes_encrypt_ms": 20.783599989954382,
+          "cipher_sha256_ms": 28.161700000055134,
+          "backend_seal_verify_ms": 44.61440001614392,
+          "reference_aes_decrypt_ms": 19.672299968078732,
+          "reference_pss_sign_ms": 2.4338000221177936,
+          "backend_signature_verify_ms": 0.22260000696405768,
+          "backend_schema_validate_ms": 0.09480002336204052,
+          "reference_oaep_wrap_two_ms": 0.19430002430453897,
+          "reference_oaep_unwrap_ms": 2.2810999653302133
+        },
+        {
+          "reference_aes_encrypt_ms": 18.14080006442964,
+          "cipher_sha256_ms": 27.491699962411076,
+          "backend_seal_verify_ms": 40.44200002681464,
+          "reference_aes_decrypt_ms": 19.663200015202165,
+          "reference_pss_sign_ms": 2.463200013153255,
+          "backend_signature_verify_ms": 0.22109999554231763,
+          "backend_schema_validate_ms": 0.09899999713525176,
+          "reference_oaep_wrap_two_ms": 0.19539997447282076,
+          "reference_oaep_unwrap_ms": 2.279600012116134
+        },
+        {
+          "reference_aes_encrypt_ms": 35.46230000210926,
+          "cipher_sha256_ms": 44.88850006600842,
+          "backend_seal_verify_ms": 73.41070007532835,
+          "reference_aes_decrypt_ms": 38.30969997216016,
+          "reference_pss_sign_ms": 14.923299953807145,
+          "backend_signature_verify_ms": 2.023399982135743,
+          "backend_schema_validate_ms": 0.16990001313388348,
+          "reference_oaep_wrap_two_ms": 0.8846000418998301,
+          "reference_oaep_unwrap_ms": 12.142500025220215
+        },
+        {
+          "reference_aes_encrypt_ms": 38.904700020793825,
+          "cipher_sha256_ms": 44.284500007051975,
+          "backend_seal_verify_ms": 79.75520001491532,
+          "reference_aes_decrypt_ms": 41.33370000636205,
+          "reference_pss_sign_ms": 13.90800002263859,
+          "backend_signature_verify_ms": 1.0660000261850655,
+          "backend_schema_validate_ms": 0.2992000081576407,
+          "reference_oaep_wrap_two_ms": 1.5777000226080418,
+          "reference_oaep_unwrap_ms": 13.273000018671155
+        },
+        {
+          "reference_aes_encrypt_ms": 39.339000009931624,
+          "cipher_sha256_ms": 47.44400002527982,
+          "backend_seal_verify_ms": 69.05640003969893,
+          "reference_aes_decrypt_ms": 36.31230001337826,
+          "reference_pss_sign_ms": 13.511999975889921,
+          "backend_signature_verify_ms": 1.5421999851241708,
+          "backend_schema_validate_ms": 0.27379998937249184,
+          "reference_oaep_wrap_two_ms": 1.8251999863423407,
+          "reference_oaep_unwrap_ms": 14.050300000235438
+        }
+      ]
+    },
+    {
+      "plain_bytes": 134217728,
+      "cipher_bytes": 134217984,
+      "chunks": 16,
+      "metrics_ms": {
+        "reference_aes_encrypt_ms": {
+          "median": 146.72820002306253,
+          "min": 83.74149980954826,
+          "max": 244.38079999526963
+        },
+        "cipher_sha256_ms": {
+          "median": 199.59729997208342,
+          "min": 123.02549998275936,
+          "max": 296.7321000760421
+        },
+        "backend_seal_verify_ms": {
+          "median": 298.19729999871925,
+          "min": 179.24680007854477,
+          "max": 347.92090009432286
+        },
+        "reference_aes_decrypt_ms": {
+          "median": 163.40219997800887,
+          "min": 91.81340003851801,
+          "max": 229.0070000453852
+        },
+        "reference_pss_sign_ms": {
+          "median": 12.989700015168637,
+          "min": 2.5132999871857464,
+          "max": 13.832899974659085
+        },
+        "backend_signature_verify_ms": {
+          "median": 1.0085999965667725,
+          "min": 0.27469999622553587,
+          "max": 1.178499951492995
+        },
+        "backend_schema_validate_ms": {
+          "median": 0.40800002170726657,
+          "min": 0.15949999215081334,
+          "max": 0.44979999074712396
+        },
+        "reference_oaep_wrap_two_ms": {
+          "median": 0.8345000096596777,
+          "min": 0.20150002092123032,
+          "max": 0.8866999996826053
+        },
+        "reference_oaep_unwrap_ms": {
+          "median": 11.743600014597178,
+          "min": 2.3631000076420605,
+          "max": 13.475499988999218
+        }
+      },
+      "samples_ms": [
+        {
+          "reference_aes_encrypt_ms": 83.74149980954826,
+          "cipher_sha256_ms": 123.02549998275936,
+          "backend_seal_verify_ms": 179.24680007854477,
+          "reference_aes_decrypt_ms": 91.81340003851801,
+          "reference_pss_sign_ms": 2.5132999871857464,
+          "backend_signature_verify_ms": 0.27469999622553587,
+          "backend_schema_validate_ms": 0.15949999215081334,
+          "reference_oaep_wrap_two_ms": 0.20150002092123032,
+          "reference_oaep_unwrap_ms": 2.3631000076420605
+        },
+        {
+          "reference_aes_encrypt_ms": 113.43359993770719,
+          "cipher_sha256_ms": 253.35910002468154,
+          "backend_seal_verify_ms": 263.17050005309284,
+          "reference_aes_decrypt_ms": 137.9933000425808,
+          "reference_pss_sign_ms": 12.1373999863863,
+          "backend_signature_verify_ms": 1.0085999965667725,
+          "backend_schema_validate_ms": 0.40800002170726657,
+          "reference_oaep_wrap_two_ms": 0.8345000096596777,
+          "reference_oaep_unwrap_ms": 13.475499988999218
+        },
+        {
+          "reference_aes_encrypt_ms": 162.95670002000406,
+          "cipher_sha256_ms": 179.55650005023926,
+          "backend_seal_verify_ms": 299.3187999818474,
+          "reference_aes_decrypt_ms": 174.31640002178028,
+          "reference_pss_sign_ms": 13.697799993678927,
+          "backend_signature_verify_ms": 1.0541999945417047,
+          "backend_schema_validate_ms": 0.28930004918947816,
+          "reference_oaep_wrap_two_ms": 0.8689999813213944,
+          "reference_oaep_unwrap_ms": 11.743600014597178
+        },
+        {
+          "reference_aes_encrypt_ms": 146.72820002306253,
+          "cipher_sha256_ms": 199.59729997208342,
+          "backend_seal_verify_ms": 298.19729999871925,
+          "reference_aes_decrypt_ms": 163.40219997800887,
+          "reference_pss_sign_ms": 13.832899974659085,
+          "backend_signature_verify_ms": 1.178499951492995,
+          "backend_schema_validate_ms": 0.4455999587662518,
+          "reference_oaep_wrap_two_ms": 0.8866999996826053,
+          "reference_oaep_unwrap_ms": 11.718499998096377
+        },
+        {
+          "reference_aes_encrypt_ms": 244.38079999526963,
+          "cipher_sha256_ms": 296.7321000760421,
+          "backend_seal_verify_ms": 347.92090009432286,
+          "reference_aes_decrypt_ms": 229.0070000453852,
+          "reference_pss_sign_ms": 12.989700015168637,
+          "backend_signature_verify_ms": 0.9423000155948102,
+          "backend_schema_validate_ms": 0.44979999074712396,
+          "reference_oaep_wrap_two_ms": 0.4996000207029283,
+          "reference_oaep_unwrap_ms": 12.064300011843443
+        }
+      ]
+    }
+  ]
+}

@@ -1,15 +1,29 @@
-.venv/
+# JavaScript
+node_modules/
+.next/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python
 __pycache__/
 *.py[cod]
+.venv/
 .pytest_cache/
-logs/
+*.egg-info/
 
-# Runtime data: private keys, encrypted packages, and restored files
-profiles/
-data/storage/
-lan_profiles/
-lan_data/
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+!.env.example
 
-# Keep the directory tree visible without tracking its contents.
-!profiles/.gitkeep
-!data/storage/.gitkeep
+# Editor and OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+.vercel/
+.env*
+!.env.example
+.vercel

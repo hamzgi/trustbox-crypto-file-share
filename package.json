@@ -1,0 +1,14 @@
+{
+  "name": "trustbox",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.0.0",
+  "pnpm": {
+    "overrides": {
+      "postcss": "8.5.34"
+    }
+  },
+  "scripts": {
+    "check:contracts": "node --input-type=module -e \"console.log('contracts skeleton ready')\""
+  }
+}
