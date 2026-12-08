@@ -1,79 +1,42 @@
 # TrustBox
 
-같은 Wi-Fi의 서로 다른 두 노트북에서 실제로 암호화 파일을 전송하는 방법은 [README_LAN.md](README_LAN.md)를 참고하세요.
+브라우저에서 파일을 암호화하고, 권한 사용자만 복호화하는 E2EE 파일 보관·공유 서비스입니다.
 
-AES-256-GCM, RSA-OAEP, RSA-PSS를 실제 한 흐름으로 보여 주는 암호학 팀 프로젝트 데모입니다.
+## 핵심 원칙
 
-## 구현 범위
-
-- Alice 로컬 클라이언트에서 AES-256-GCM 파일 암호화
-- Bob 공개키로 AES 파일 키 RSA-OAEP(SHA-256) 포장
-- canonical manifest에 Alice RSA-PSS(SHA-256) 전자서명
-- 암호문 저장 서버에는 암호문·포장 키·공개 manifest·서명만 저장
-- Bob 로컬 클라이언트에서 서명 → ID/수신자/알고리즘 → 해시 → 키 해제 → GCM 복호화 순서 검증
-- 실제 공격 시연: 암호문 1 byte 변조, manifest 변조, AES-GCM `InvalidTag` 원리 실험
-
-> 이 프로젝트는 수업 데모입니다. 개인키는 로컬 프로필에 평문 PEM으로 생성되며, 실서비스 키 보관·인증서 운영·가용성·재전송 공격 방어는 범위에 포함하지 않습니다.
+- 원문, FEK, 개인키 평문은 서버·DB·R2·로그에 저장하지 않습니다.
+- 파일은 AES-256-GCM으로 청크 암호화하고, 수신자별 RSA-OAEP로 FEK를 전달합니다.
+- 업로더는 RSA-PSS로 매니페스트에 서명하며, 다운로드 전 SHA-256·서명·GCM 태그를 검증합니다.
+- 실제 비밀값은 PM의 배포 환경에만 두고 저장소에는 `.env.example`만 커밋합니다.
 
 ## 구조
 
 ```text
-Alice Local Web UI (:8101) ─┐
-                            ├─ Opaque Storage Server (:8000)
-Bob Local Web UI   (:8102) ─┘
+apps/web/                    Next.js 사용자 화면
+apps/api/                    FastAPI 인증·권한·URL 발급 API
+packages/contracts/          API·암호 포맷 공용 타입
+packages/crypto/key-vault/   PM: 키 생명주기
+packages/crypto/file-encrypt/ A: 파일 암호화·서명
+packages/crypto/key-wrap/    B: FEK 공유·래핑
+packages/crypto/file-verify/ C: 복호화·무결성 검증
+supabase/                    migration·RLS 정책
+docs/                        아키텍처·계약 문서
+infra/                       배포 인프라 문서
+tests/                       기능별·E2E 테스트
 ```
 
-Alice와 Bob은 같은 코드베이스를 서로 다른 프로필로 실행합니다. 개인키와 다운로드 폴더만 `profiles/alice`, `profiles/bob`으로 분리됩니다.
+## 시작 전 확인
 
-## 빠른 실행 - Windows PowerShell
+1. [TRUSTBOX_기획서.md](./TRUSTBOX_기획서.md)와 `docs/`의 계약 문서를 읽습니다.
+2. `.env.example`을 참고해 개인 로컬 환경을 구성합니다. 실제 운영 비밀값은 넣지 않습니다.
+3. 작업 전 [AGENTS.md](./AGENTS.md)의 코드 소유권·암호화 규칙을 따릅니다.
+4. 모든 구현은 기능 브랜치에서 PR로 올립니다. `main` 직접 push는 금지합니다.
+5. [브랜치·PR 운영 전략](./docs/branch-strategy.md)의 `feat/* → develop → main` 흐름을 따릅니다.
 
-프로젝트 루트에서 다음을 한 번 실행합니다.
+## 초기 검증 명령
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m trustbox.bootstrap
+python -m compileall apps/api/app
 ```
 
-이후 세 프로세스를 자동으로 열려면 다음을 실행합니다.
-
-```powershell
-.\run_demo.ps1
-```
-
-수동 실행도 가능합니다.
-
-```powershell
-.\.venv\Scripts\python.exe -m trustbox.storage_server --port 8000
-.\.venv\Scripts\python.exe -m trustbox.client_app --profile alice --port 8101
-.\.venv\Scripts\python.exe -m trustbox.client_app --profile bob --port 8102
-```
-
-브라우저에서 다음 주소를 엽니다.
-
-- Alice: `http://127.0.0.1:8101`
-- Bob: `http://127.0.0.1:8102`
-
-## 발표 시연 순서
-
-1. Alice 화면에서 `profiles/alice/sample_files/trustbox-demo.txt`를 선택하고 공유한다.
-2. 표시된 `object ID`를 복사한다.
-3. Bob 화면에 ID를 붙여 넣고 **서명 검증 · 복호화**를 누른다.
-4. Bob 화면에서 **암호문 1 byte 변조**를 눌러 서명된 암호문 해시 불일치를 확인한다.
-5. **manifest 수신자 변조**를 눌러 Alice 전자서명 검증 실패를 확인한다.
-6. **GCM InvalidTag 실험**을 눌러, 해시 사전 검사를 생략한 원리 실험에서도 AES-GCM 인증 태그가 변조를 탐지하는 것을 확인한다.
-
-## 검증 명령
-
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-## 신뢰 모델
-
-| Alice 로컬 클라이언트 | 저장 서버 | Bob 로컬 클라이언트 |
-| --- | --- | --- |
-| Alice 개인키, 평문 파일, AES 암호화, RSA 서명 | 암호문 패키지 저장 | Bob 개인키, Alice 신뢰 공개키, 서명 검증, 복호화 |
-| Bob 공개키로 AES 키 포장 | 평문·AES 키·개인키 미보관 | 성공한 경우에만 평문 저장 |
-
-저장 서버는 공개 manifest metadata를 볼 수 있습니다. 다만 파일 내용, AES 키, Alice/Bob 개인키를 알 수 없고, Bob의 검증을 통과하도록 패키지를 임의로 바꿀 수 없습니다.
+프론트엔드 의존성 설치와 실행 명령은 Next.js 앱 구현이 시작되는 PR에서 확정합니다.
