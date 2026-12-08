@@ -22,13 +22,33 @@ export function AuthPanel() {
   const [keyring, setKeyring] = useState<Keyring | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [googleEnabled, setGoogleEnabled] = useState(false);
   const [keyStatus, setKeyStatus] = useState<"checking" | "new" | "existing" | "error">("checking");
   const [checkVersion, setCheckVersion] = useState(0);
   const activeUser = useRef<string | null>(null);
   const registration = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    if (!supabaseUrl || !supabaseKey) return;
+    const controller = new AbortController();
+    void fetch(new URL("/auth/v1/settings", supabaseUrl), {
+      headers: { apikey: supabaseKey }, signal: controller.signal,
+    }).then(response => response.ok ? response.json() : null)
+      .then(settings => { if (!controller.signal.aborted) setGoogleEnabled(settings?.external?.google === true); })
+      .catch(() => { if (!controller.signal.aborted) setGoogleEnabled(false); });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
     if (!client) return;
+    const callbackUrl = new URL(window.location.href);
+    const callbackHash = new URLSearchParams(callbackUrl.hash.slice(1));
+    if (callbackHash.has("error") || callbackUrl.searchParams.has("error")) {
+      setMessage("Google 로그인을 완료하지 못했습니다. 다시 시도하거나 관리자에게 문의해 주세요.");
+      callbackUrl.hash = "";
+      for (const name of ["error", "error_code", "error_description"]) callbackUrl.searchParams.delete(name);
+      window.history.replaceState(null, "", callbackUrl.pathname + callbackUrl.search);
+    }
     let mounted = true;
     let receivedAuthEvent = false;
     void client.auth.getSession().then(({data}) => {
@@ -86,6 +106,21 @@ export function AuthPanel() {
     finally { setPassword(""); setBusy(false); }
   }
 
+  async function signInWithGoogle() {
+    if (!client || busy || !googleEnabled) return;
+    setBusy(true); setMessage("");
+    try {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: `${window.location.origin}/` },
+      });
+      if (error) throw error;
+    } catch {
+      setMessage("Google 로그인을 시작하지 못했습니다. 잠시 후 다시 시도하거나 관리자에게 문의해 주세요.");
+      setBusy(false);
+    }
+  }
+
   async function unlock(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!session || !keyring || keyStatus !== "existing" || busy) return;
@@ -128,6 +163,10 @@ export function AuthPanel() {
   if (!client || !apiBase) return <p role="status">로그인 서비스를 설정하는 중입니다.</p>;
   if (!session) return (
     <section className="auth-card"><p className="eyebrow">SECURE FILE SHARING</p><h1>TrustBox</h1><p className="auth-lead">파일을 안전하게 보관하고 공유하세요.</p><h2>로그인</h2>
+      <button className="google-login" type="button" disabled={busy || !googleEnabled} onClick={() => void signInWithGoogle()}>
+        <span aria-hidden="true">G</span> {googleEnabled ? "Google로 계속하기" : "Google 로그인 준비 중"}
+      </button>
+      <p className="auth-divider">또는 이메일로 계속하기</p>
       <form onSubmit={event => void authenticate(event, false)}>
         <label>이메일 <input type="email" required value={email} onChange={event => setEmail(event.target.value)} /></label>
         <label>로그인 비밀번호 <input type="password" required value={password} onChange={event => setPassword(event.target.value)} /></label>
@@ -150,7 +189,7 @@ export function AuthPanel() {
         <p>{keyStatus === "new" ? "파일 보호 암호를 정해 주세요. 개인키는 브라우저에서 자동으로 생성됩니다." : "이 계정에 등록된 개인키가 있습니다. 전에 설정한 파일 보호 암호를 입력해 주세요."}</p>
         <label>파일 보호 암호 <input type="password" required value={passphrase} onChange={event => setPassphrase(event.target.value)} /></label>
         <button disabled={busy || !passphrase}>{keyStatus === "new" ? "개인키 만들고 시작하기" : "개인키 잠금 해제"}</button>
-        <p>파일 보호 암호는 자동 생성된 개인키를 잠그는 데 사용됩니다. 로그인 비밀번호와 다르게 설정할 수 있습니다. 이 암호를 잊으면 기존 파일을 열 수 없습니다.</p>
+        <p>파일 보호 암호는 자동 생성된 개인키를 잠그는 데 사용됩니다. 로그인에 사용하는 암호와 별도로 관리해 주세요. 이 암호를 잊으면 기존 파일을 열 수 없습니다.</p>
       </form>}
       {keys && <p>개인키 잠금 해제됨 · 키 버전 {keyring?.keyVersion}</p>}
       {keys && !storageOrigin && <p>암호화 저장소 주소 설정이 필요합니다.</p>}
