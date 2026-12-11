@@ -23,7 +23,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         response.headers["Cache-Control"] = "no-store"
         return response
 
-    application.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins,
+    application.add_middleware(CORSMiddleware, allow_origins=[*settings.cors_origins, *settings.extra_cors_origins],
         allow_methods=["GET", "POST", "DELETE"], allow_headers=["Authorization", "Content-Type"],
         expose_headers=["X-Request-ID"], allow_credentials=False)
     application.include_router(file_router)
