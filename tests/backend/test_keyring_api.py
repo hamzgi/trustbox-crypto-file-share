@@ -103,12 +103,17 @@ def test_invalid_keyring_never_persisted(keyring_api,crypto_keys,change):
 
 
 def test_cors_preflight():
-    application = create_app(Settings(_env_file=None,cors_origins=["http://localhost:3000"]))
+    application = create_app(Settings(_env_file=None,cors_origins=["http://localhost:3000"],
+        extra_cors_origins=["https://additional.example"]))
     with TestClient(application) as client:
         good = client.options("/v1/uploads",headers={"Origin":"http://localhost:3000",
             "Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"authorization,content-type"})
         bad = client.options("/v1/uploads",headers={"Origin":"https://untrusted.example",
             "Access-Control-Request-Method":"POST"})
+        extra = client.options("/v1/uploads",headers={"Origin":"https://additional.example",
+            "Access-Control-Request-Method":"POST","Access-Control-Request-Headers":"authorization,content-type"})
     assert good.status_code == 200
     assert good.headers["Access-Control-Allow-Origin"] == "http://localhost:3000"
+    assert extra.status_code == 200
+    assert extra.headers["Access-Control-Allow-Origin"] == "https://additional.example"
     assert "Access-Control-Allow-Origin" not in bad.headers

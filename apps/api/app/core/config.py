@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     supabase_url: str | None = Field(default=None, repr=False)
     supabase_anon_key: SecretStr | None = None
     cors_origins: list[str] = Field(default_factory=list)
+    extra_cors_origins: list[str] = Field(default_factory=list)
     jwt_issuer: str | None = Field(default=None, repr=False)
     jwt_audience: str = "authenticated"
     jwt_algorithms: list[Literal["RS256", "ES256"]] = Field(default_factory=lambda: ["RS256", "ES256"])
