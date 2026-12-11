@@ -119,3 +119,16 @@ export interface FilePermissionEnvelope {
   encryptedFek: Base64;
   recipientKeyVersion: string;
 }
+
+/** A per-file, per-permission identity confirmation signed by the account holder. */
+export interface FileTrustPinV1 {
+  version: 1;
+  accountId: string;
+  fileId: string;
+  permissionId: string;
+  grantedAt: string;
+  peerId: string;
+  purpose: "recipient_encryption" | "sender_signing";
+  fingerprint: string;
+  signingKeyVersion: string;
+}

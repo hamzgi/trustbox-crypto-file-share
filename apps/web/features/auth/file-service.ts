@@ -111,6 +111,19 @@ export class FileService {
         !Array.isArray(result.chunks) || result.chunks.length !== result.manifest.chunkCount) throw new Error("INVALID_DOWNLOAD");
     return result;
   }
+  private async recipientPublicKey(recipientId: string, fingerprint: string, signal: AbortSignal): Promise<{ jwk: JsonWebKey; version: string }> {
+    const response = await fetch(new URL("/rest/v1/rpc/get_recipient_public_key", this.supabase), {
+      method: "POST", headers: { Authorization: `Bearer ${this.config.token}`, apikey: this.config.supabaseKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ p_user_id: recipientId }), signal, cache: "no-store", credentials: "omit", redirect: "error" });
+    if (!response.ok) throw new Error("RECIPIENT_LOOKUP_FAILED");
+    const rows = await response.json() as { user_id: string; key_version: string; encryption_public_key_jwk: JsonWebKey }[];
+    if (!Array.isArray(rows) || rows.length !== 1 || rows[0].user_id !== recipientId || !rows[0].key_version ||
+        await keyFingerprint(rows[0].encryption_public_key_jwk) !== fingerprint.trim()) throw new Error("RECIPIENT_FINGERPRINT_MISMATCH");
+    return { jwk: rows[0].encryption_public_key_jwk, version: rows[0].key_version };
+  }
+  async verifyRecipientFingerprint(recipientId: string, fingerprint: string, signal: AbortSignal): Promise<void> {
+    await this.recipientPublicKey(recipientId, fingerprint, signal);
+  }
   async share(fileId: string, recipientId: string, fingerprint: string, signal: AbortSignal): Promise<void> {
     const d = await this.descriptor(fileId, signal);
     if (d.signerUserId !== this.config.userId || d.signerKeyVersion !== this.config.keyring.keyVersion ||
@@ -119,18 +132,12 @@ export class FileService {
     const bytes = canonicalBytes(d.manifest);
     if (base64(bytes) !== d.manifestBytes || !await crypto.subtle.verify({ name: "RSA-PSS", saltLength: 32 }, ownSigningKey,
       copyBuffer(decodeBase64(d.signature, 384)), copyBuffer(bytes))) throw new Error("INVALID_SIGNATURE");
-    const response = await fetch(new URL("/rest/v1/rpc/get_recipient_public_key", this.supabase), {
-      method: "POST", headers: { Authorization: `Bearer ${this.config.token}`, apikey: this.config.supabaseKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ p_user_id: recipientId }), signal, cache: "no-store", credentials: "omit", redirect: "error" });
-    if (!response.ok) throw new Error("RECIPIENT_LOOKUP_FAILED");
-    const rows = await response.json() as { user_id: string; key_version: string; encryption_public_key_jwk: JsonWebKey }[];
-    if (!Array.isArray(rows) || rows.length !== 1 || rows[0].user_id !== recipientId || !rows[0].key_version ||
-        await keyFingerprint(rows[0].encryption_public_key_jwk) !== fingerprint.trim()) throw new Error("RECIPIENT_FINGERPRINT_MISMATCH");
-    const recipient = await crypto.subtle.importKey("jwk", rows[0].encryption_public_key_jwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
+    const recipientKey = await this.recipientPublicKey(recipientId, fingerprint, signal);
+    const recipient = await crypto.subtle.importKey("jwk", recipientKey.jwk, { name: "RSA-OAEP", hash: "SHA-256" }, false, ["encrypt"]);
     const encryptedFek = await rewrapFekV2(d.encryptedFek, this.config.keys.encryptionPrivateKey, recipient);
     signal.throwIfAborted();
     await this.request(`/v1/files/${encodeURIComponent(fileId)}/permissions`, signal,
-      { recipientUserId: recipientId, recipientKeyVersion: rows[0].key_version, encryptedFek });
+      { recipientUserId: recipientId, recipientKeyVersion: recipientKey.version, encryptedFek });
   }
   async download(fileId: string, senderId: string, fingerprint: string, signal: AbortSignal): Promise<{ blob: Blob; filename: string }> {
     const d = await this.descriptor(fileId, signal);

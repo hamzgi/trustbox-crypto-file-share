@@ -22,6 +22,8 @@ button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px 
 input { width: 100%; padding: 12px 13px; color: var(--text); background: #fff; border: 1px solid #c4c7c5; border-radius: 9px; }
 input:focus { border-color: var(--blue); outline: 2px solid #d3e3fd; }
 input::placeholder { color: #747b84; }
+select { width: 100%; padding: 11px 12px; color: var(--text); background: #fff; border: 1px solid #c4c7c5; border-radius: 9px; }
+select:focus-visible { outline: 3px solid #8ab4f8; outline-offset: 3px; }
 code { color: #174ea6; overflow-wrap: anywhere; }
 p { line-height: 1.55; }
 .eyebrow { margin: 0 0 10px; color: #4776b9; font-size: 10px; letter-spacing: .14em; font-weight: 700; }
@@ -93,6 +95,8 @@ p { line-height: 1.55; }
 .section-heading p { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
 .secondary-button { padding: 9px 13px; color: #3c536e; background: #fff; border: 1px solid #cbd5e1; border-radius: 9px; font-size: 12px; white-space: nowrap; }
 .secondary-button:hover:not(:disabled) { background: #f1f6ff; }
+.detail-form .secondary-button { color: #315d9b; background: #fff; border: 1px solid #cbd5e1; }
+.detail-form .secondary-button:hover:not(:disabled) { background: #f1f6ff; }
 .file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
 .file-card { display: grid; gap: 10px; min-width: 0; padding: 13px; color: var(--text); text-align: left; background: #f0f4f9; border: 1px solid transparent; border-radius: 13px; }
 .file-card:hover, .file-card.selected { background: #e7f0ff; border-color: #a8c7fa; }
