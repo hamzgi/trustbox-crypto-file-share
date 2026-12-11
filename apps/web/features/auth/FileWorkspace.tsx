@@ -5,6 +5,7 @@ import type { UserPrivateKeys } from "../../../../packages/crypto/key-vault/src/
 import type { Keyring } from "./keyring";
 import { FileService, FILE_PAGE_SIZE, keyFingerprint } from "./file-service";
 import { fileErrorMessage } from "./file-errors";
+import { FileTrustService, type RememberedPeer } from "./file-trust";
 
 type Props = { token: string; userId: string; keys: UserPrivateKeys; keyring: Keyring;
   apiBase: string; supabaseUrl: string; supabaseKey: string; storageOrigin: string; email: string; onSignOut: () => void };
@@ -14,6 +15,7 @@ export function FileWorkspace(props: Props) {
   const service = useMemo(() => {
     try { return new FileService({ ...props }); } catch { return null; }
   }, [props.token, props.userId, props.keys, props.keyring, props.apiBase, props.supabaseUrl, props.supabaseKey, props.storageOrigin]);
+  const trust = useMemo(() => service ? new FileTrustService(props) : null, [service]);
   const [files, setFiles] = useState<FileRow[]>([]);
   const [view, setView] = useState<"all" | "mine" | "shared">("all");
   const [query, setQuery] = useState("");
@@ -28,11 +30,30 @@ export function FileWorkspace(props: Props) {
   const [sender, setSender] = useState("");
   const [senderFingerprint, setSenderFingerprint] = useState("");
   const [ownFingerprints, setOwnFingerprints] = useState({ encryption: "", signing: "" });
+  const [remembered, setRemembered] = useState<RememberedPeer[]>([]);
+  const [trustWarning, setTrustWarning] = useState("");
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
   const [uploading, setUploading] = useState(false);
   const operation = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    setRemembered([]); setTrustWarning("");
+    const current = files.find(item => item.fileId === selected);
+    if (!current || !trust) return;
+    const controller = new AbortController();
+    const owned = current.ownerId === props.userId;
+    void trust.read(current.fileId, owned, current.ownerId, controller.signal).then(pins => {
+      if (controller.signal.aborted) return;
+      setRemembered(pins);
+      if (!owned && pins.length === 1) {
+        setSender(value => value || pins[0].peerId);
+        setSenderFingerprint(value => value || pins[0].fingerprint);
+      }
+    }).catch(() => { if (!controller.signal.aborted) setTrustWarning("저장된 지문을 불러오지 못했습니다. 별도로 확인해 직접 입력해 주세요."); });
+    return () => controller.abort();
+  }, [selected, files, trust, props.userId]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -50,12 +71,12 @@ export function FileWorkspace(props: Props) {
     setFiles(result.files); setHasNext(result.hasNext); setPage(target);
     setSelected(current => result.files.some(item => item.fileId === current) ? current : "");
   }
-  async function run(action: (signal: AbortSignal) => Promise<void>, success: string, operationKind?: "download" | "upload", refresh = true) {
+  async function run(action: (signal: AbortSignal) => Promise<void | string>, success: string, operationKind?: "download" | "upload", refresh = true) {
     if (!service || operation.current) return;
     const controller = new AbortController(); operation.current = controller; setBusy(true); setMessage("");
     try {
-      await action(controller.signal); controller.signal.throwIfAborted();
-      setMessage(success);
+      const result = await action(controller.signal); controller.signal.throwIfAborted();
+      setMessage(result || success);
       if (refresh) {
         try { await loadPage(page, controller.signal); }
         catch { if (!controller.signal.aborted) setMessage(`${success} 파일 목록을 갱신하지 못했습니다.`); }
@@ -77,7 +98,19 @@ export function FileWorkspace(props: Props) {
   }
   function share(event: FormEvent) {
     event.preventDefault(); if (!service) return;
-    void run(signal => service.share(selected, recipient.trim(), recipientFingerprint.trim(), signal), "지문을 확인하고 파일 공유 권한을 부여했습니다.");
+    void run(async signal => {
+      const peer = recipient.trim(), fingerprint = recipientFingerprint.trim();
+      await service.share(selected, peer, fingerprint, signal);
+      try { await trust?.remember(selected, true, peer, fingerprint, signal); }
+      catch { return "파일 공유는 완료됐지만 지문을 저장하지 못했습니다. 다음에 다시 확인해 주세요."; }
+    }, "지문을 확인하고 파일 공유 권한을 부여했습니다.");
+  }
+  function rememberExistingRecipient() {
+    if (!service || !trust || !recipient.trim() || !recipientFingerprint.trim()) return;
+    void run(async signal => {
+      await service.verifyRecipientFingerprint(recipient.trim(), recipientFingerprint.trim(), signal);
+      await trust.remember(selected, true, recipient.trim(), recipientFingerprint.trim(), signal);
+    }, "이 파일에 공유 중인 수신자의 지문을 저장했습니다.");
   }
   function download(event: FormEvent) {
     event.preventDefault(); if (!service) return;
@@ -87,6 +120,11 @@ export function FileWorkspace(props: Props) {
       const url = URL.createObjectURL(blob);
       try { const link = document.createElement("a"); link.href = url; link.download = filename; link.click(); }
       finally { setTimeout(() => URL.revokeObjectURL(url), 60_000); }
+      const item = files.find(entry => entry.fileId === selected);
+      if (item && item.ownerId !== props.userId) {
+        try { await trust?.remember(selected, false, sender.trim(), senderFingerprint.trim(), signal); }
+        catch { return "다운로드는 시작됐지만 지문을 저장하지 못했습니다. 다음에 다시 확인해 주세요."; }
+      }
     }, "서명과 무결성을 확인하고 다운로드를 시작했습니다.", "download");
   }
   function revoke(event: FormEvent) {
@@ -98,7 +136,7 @@ export function FileWorkspace(props: Props) {
   const visible = files.filter(item => (view === "all" || (view === "mine" ? item.ownerId === props.userId : item.ownerId !== props.userId)) && item.fileId.toLowerCase().includes(query.trim().toLowerCase()));
   const chosen = files.find(item => item.fileId === selected);
   const owned = chosen?.ownerId === props.userId;
-  const choose = (item: FileRow) => { setSelected(item.fileId); setAction(item.ownerId === props.userId ? "share" : "download"); };
+  const choose = (item: FileRow) => { if (selected !== item.fileId) { setSender(""); setSenderFingerprint(""); setRecipient(""); setRecipientFingerprint(""); setRevokeRecipient(""); } setSelected(item.fileId); setAction(item.ownerId === props.userId ? "share" : "download"); };
   return <div className="drive-shell">
     <header className="drive-header">
       <div className="brand"><span className="brand-mark">◆</span><span>TrustBox</span><small>SECURE FILES</small></div>
@@ -142,9 +180,10 @@ export function FileWorkspace(props: Props) {
           <div className="selected-file"><span className="file-icon large">▤</span><div><strong>파일 {chosen.fileId.slice(0,8)}</strong><p>{owned ? "내 파일" : "공유받은 파일"} · {chosen.plainSize.toLocaleString()} 바이트</p></div></div>
           <p className="detail-id">파일 ID <code>{chosen.fileId}</code></p>
           <div className="action-tabs">{owned && <button type="button" className={action === "share" ? "active" : ""} onClick={() => setAction("share")}>공유</button>}<button type="button" className={action === "download" ? "active" : ""} onClick={() => setAction("download")}>다운로드</button>{owned && <button type="button" className={action === "revoke" ? "active" : ""} onClick={() => setAction("revoke")}>권한 회수</button>}</div>
-          {action === "share" && owned && <form onSubmit={share} className="detail-form"><h3>파일 공유</h3><p>받는 사람에게 사용자 ID와 암호화 키 지문을 확인하세요.</p><label>수신자 사용자 ID<input required value={recipient} onChange={e => setRecipient(e.target.value)} /></label><label>수신자 암호화 키 지문<input required value={recipientFingerprint} onChange={e => setRecipientFingerprint(e.target.value)} /></label><button disabled={busy}>지문 확인 후 공유</button></form>}
-          {action === "download" && <form onSubmit={download} className="detail-form"><h3>검증 후 다운로드</h3><p>보낸 사람에게 사용자 ID와 서명 키 지문을 확인하세요.</p><label>발신자 사용자 ID<input required value={sender} onChange={e => setSender(e.target.value)} /></label><label>발신자 서명 키 지문<input required value={senderFingerprint} onChange={e => setSenderFingerprint(e.target.value)} /></label><button disabled={busy}>검증 후 다운로드</button></form>}
-          {action === "revoke" && owned && <form onSubmit={revoke} className="detail-form"><h3>공유 권한 회수</h3><p>이미 발급된 다운로드 링크는 만료될 때까지 유효할 수 있습니다.</p><label>회수할 수신자 사용자 ID<input required value={revokeRecipient} onChange={e => setRevokeRecipient(e.target.value)} /></label><button disabled={busy}>공유 권한 회수</button></form>}
+          {trustWarning && <p className="notice-banner" role="status">{trustWarning}</p>}
+          {action === "share" && owned && <form onSubmit={share} className="detail-form"><h3>파일 공유</h3><p>처음 공유할 때 받는 사람에게 사용자 ID와 암호화 키 지문을 확인하세요.</p>{remembered.length > 0 && <p>확인된 수신자는 권한 회수 탭에서 볼 수 있습니다.</p>}<label>수신자 사용자 ID<input required value={recipient} onChange={e => setRecipient(e.target.value)} /></label><label>수신자 암호화 키 지문<input required value={recipientFingerprint} onChange={e => setRecipientFingerprint(e.target.value)} /></label><button disabled={busy}>지문 확인 후 공유</button><button type="button" className="secondary-button" disabled={busy || !recipient.trim() || !recipientFingerprint.trim()} onClick={rememberExistingRecipient}>이미 공유한 수신자 지문 저장</button></form>}
+          {action === "download" && <form onSubmit={download} className="detail-form"><h3>검증 후 다운로드</h3><p>{remembered.length ? "이 파일에서 확인한 발신자 지문을 불러왔습니다." : "처음 받을 때 보낸 사람에게 사용자 ID와 서명 키 지문을 확인하세요."}</p><label>발신자 사용자 ID<input required value={sender} onChange={e => setSender(e.target.value)} /></label><label>발신자 서명 키 지문<input required value={senderFingerprint} onChange={e => setSenderFingerprint(e.target.value)} /></label><button disabled={busy}>검증 후 다운로드</button></form>}
+          {action === "revoke" && owned && <form onSubmit={revoke} className="detail-form"><h3>공유 권한 회수</h3><p>회수하면 이 파일의 확인된 지문 기록도 정리됩니다. 이미 발급된 링크는 만료까지 유효할 수 있습니다.</p>{remembered.length > 0 && <label>이 파일에서 확인한 수신자<select defaultValue="" onChange={e => setRevokeRecipient(e.target.value)}><option value="">선택하세요</option>{remembered.map(pin => <option key={pin.peerId} value={pin.peerId}>{pin.peerId}</option>)}</select></label>}<label>회수할 수신자 사용자 ID<input required value={revokeRecipient} onChange={e => setRevokeRecipient(e.target.value)} /></label><button disabled={busy}>공유 권한 회수</button></form>}
         </>}
         <details className="identity"><summary>내 사용자 ID와 공개키 지문</summary><p>공유 전에 상대방과 별도 연락 수단으로 확인하세요.</p><label>사용자 ID<code>{props.userId}</code></label><label>암호화 공개키 지문<code>{ownFingerprints.encryption}</code></label><label>서명 공개키 지문<code>{ownFingerprints.signing}</code></label></details>
       </aside>

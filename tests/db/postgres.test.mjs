@@ -67,7 +67,8 @@ describe('isolated PostgreSQL migrations and RLS', {concurrency:false}, () => {
       '202611250001_create_share_storage_schema.sql','202611250002_add_share_permission_rls.sql',
       '202611300001_add_share_upload_api.sql','202611300002_add_share_upload_cleanup.sql',
       '20261205121926_require_one_chunk_for_empty_files.sql',
-      '20261206040221_limit_upload_rpc_size.sql']) {
+      '20261206040221_limit_upload_rpc_size.sql',
+      '20261208072744_add_file_trust_pins.sql']) {
       await db.exec(await readFile(resolve(root,'supabase/migrations',name),'utf8'));
     }
   });
@@ -172,6 +173,40 @@ describe('isolated PostgreSQL migrations and RLS', {concurrency:false}, () => {
     for (const table of ['files','file_chunks','file_permissions']) {
       assert.equal((await asUser(bob,tx=>tx.query(`select * from public.${table}`))).rows.length,0);
     }
+  });
+  test('trust pins are private, tied to an active share, and removed on revoke',async () => {
+    const s=await createUpload(); await finalize(s); await grant(s);
+    const row=(await asUser(bob,tx=>tx.query('select id,granted_at::text as granted_at from public.file_permissions where file_id=$1',[s.fileId]))).rows[0];
+    const fp='a'.repeat(43)+'=', sig='a'.repeat(512);
+    const insert=(account,peer,purpose)=>asUser(account,tx=>tx.query(`insert into public.file_trust_pins
+      (account_id,permission_id,granted_at,file_id,peer_id,purpose,fingerprint,signing_key_version,signature)
+      values($1,$2,$3,$4,$5,$6,$7,'v1',$8)`,[account,row.id,row.granted_at,s.fileId,peer,purpose,fp,sig]));
+    await insert(alice,bob,'recipient_encryption');
+    await insert(bob,alice,'sender_signing');
+    assert.equal((await asUser(alice,tx=>tx.query('select * from public.file_trust_pins'))).rows.length,1);
+    assert.equal((await asUser(bob,tx=>tx.query('select * from public.file_trust_pins'))).rows.length,1);
+    assert.equal((await asUser(charlie,tx=>tx.query('select * from public.file_trust_pins'))).rows.length,0);
+    await expectState(()=>insert(charlie,alice,'sender_signing'),'42501');
+    await expectState(()=>insert(bob,charlie,'sender_signing'),'42501');
+    await expectState(()=>asUser(alice,tx=>tx.query('truncate public.file_trust_pins')),'42501');
+    await asUser(alice,tx=>tx.query('select public.revoke_file_permission($1,$2)',[s.fileId,bob]));
+    assert.equal((await db.query('select * from public.file_trust_pins')).rows.length,0);
+    await expectState(()=>insert(bob,alice,'sender_signing'),'42501');
+    await grant(s);
+    assert.equal((await asUser(alice,tx=>tx.query('select * from public.file_trust_pins'))).rows.length,0);
+    await expectState(()=>insert(bob,alice,'sender_signing'),'42501');
+  });
+  test('revoking one file does not erase another file confirmation',async () => {
+    const a=await createUpload(); await finalize(a); await grant(a);
+    const b=await createUpload(); await finalize(b); await grant(b);
+    for (const file of [a.fileId,b.fileId]) {
+      const row=(await asUser(bob,tx=>tx.query('select id,granted_at::text as granted_at from public.file_permissions where file_id=$1',[file]))).rows[0];
+      await asUser(alice,tx=>tx.query(`insert into public.file_trust_pins
+        (account_id,permission_id,granted_at,file_id,peer_id,purpose,fingerprint,signing_key_version,signature)
+        values($1,$2,$3,$4,$5,'recipient_encryption',$6,'v1',$7)`,[alice,row.id,row.granted_at,file,bob,'a'.repeat(43)+'=','a'.repeat(512)]));
+    }
+    await asUser(alice,tx=>tx.query('select public.revoke_file_permission($1,$2)',[a.fileId,bob]));
+    assert.deepEqual((await asUser(alice,tx=>tx.query('select file_id from public.file_trust_pins'))).rows.map(r=>r.file_id),[b.fileId]);
   });
   test('duplicate active share conflicts, revoked share can be restored',async () => {
     const s=await createUpload(); await finalize(s); await grant(s);
